@@ -486,6 +486,11 @@ int main(int argc, char **argv)
     LOOP_CLOSURE = fsSettings["loop_closure"];
     std::string IMAGE_TOPIC;
     int LOAD_PREVIOUS_POSE_GRAPH;
+    
+    // Read image_topic from config even when loop closure is disabled
+    // (needed for subscription creation, even though callback returns early)
+    fsSettings["image_topic"] >> IMAGE_TOPIC;
+    
     if (LOOP_CLOSURE)
     {
         ROW = fsSettings["image_height"];
@@ -500,9 +505,7 @@ int main(int argc, char **argv)
 
         BRIEF_PATTERN_FILE = support_path + "/../support_files/brief_pattern.yml";
         cout << "BRIEF_PATTERN_FILE" << BRIEF_PATTERN_FILE << endl;
-        m_camera = camodocal::CameraFactory::instance()->generateCameraFromYamlFile(config_file.c_str());
-
-        fsSettings["image_topic"] >> IMAGE_TOPIC;        
+        m_camera = camodocal::CameraFactory::instance()->generateCameraFromYamlFile(config_file.c_str());        
         fsSettings["pose_graph_save_path"] >> POSE_GRAPH_SAVE_PATH;
         fsSettings["output_path"] >> VINS_RESULT_PATH;
         fsSettings["save_image"] >> DEBUG_IMAGE;
