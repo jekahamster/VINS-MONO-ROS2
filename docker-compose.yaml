@@ -1,0 +1,52 @@
+services:
+  vins-mono:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vins_mono_container
+    network_mode: host
+    privileged: true # Often needed for accessing USB cameras
+
+    # NVIDIA GPU Configuration
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    environment:
+      # Display / GUI
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      
+      # NVIDIA Graphics
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - __NV_PRIME_RENDER_OFFLOAD=1
+      - __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+      # ROS Settings
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - ROS_DOMAIN_ID=0
+
+    volumes:
+      # Map X11 socket for GUI
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Map user home (optional, allows you to access datasets on host)
+      - ${HOME}/vins_data:/root/data
+      # Bind mount the repository for live development (no rebuild needed)
+      # This overlays the VINS-MONO-ROS2 packages in the workspace
+      - .:/root/ros2_ws/src:rw
+
+    working_dir: /root/ros2_ws
+    
+    # Enable access to video devices (Webcams/RealSense)
+    devices:
+      - /dev/dri:/dev/dri
+      # Uncomment if using a USB camera
+      # - /dev/video0:/dev/video0
+
+    stdin_open: true
+    tty: true
